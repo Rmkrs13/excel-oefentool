@@ -12,5 +12,5 @@
     "composite": true,
     "types": ["node"]
   },
-  "include": ["netlify/functions/**/*.mts", "src/analytics/types.ts", "src/analytics/apply.ts"]
+  "include": ["netlify/functions/**/*.mts", "src/analytics/types.ts", "src/analytics/apply.ts", "src/quiz/types.ts", "src/quiz/logic.ts"]
 }

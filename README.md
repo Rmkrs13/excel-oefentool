@@ -66,6 +66,25 @@ Goed om te weten:
   als rechtstreeks oefent, telt daardoor als twee gebruikers.
 - Bezoeken aan `/stats` zelf worden niet geteld.
 
+## Quiz (/quiz en /quiz/host)
+
+Een snelheidsquiz voor in de les. Beide pagina's zijn bewust niet gelinkt vanuit het overzicht.
+
+- **Leerkracht**: ga naar `/quiz/host`, kies de vragen en de tijd per vraag en vul het wachtwoord in (hetzelfde
+  `STATS_PASSWORD` als voor `/stats`). Je krijgt een code van zes cijfers om te projecteren. Zodra de spelers in de lijst
+  staan, klik je op Start. Daarna zie je het klassement live; "Quiz beëindigen" toont het podium. Een speler verwijderen
+  kan door op zijn naam te klikken.
+- **Studenten**: gaan naar `/quiz` (of `/quiz?code=123456`), vullen de code en een naam in en wachten op de start.
+  Iedereen begint tegelijk en werkt de vragen in eigen tempo af. Elke vraag is één korte formule in het werkblad; zodra
+  ze juist is, gaat de speler vanzelf verder. Een juist antwoord levert 1000 punten op, dalend tot 500 op het einde van
+  de tijd; overslaan of te laat is 0 punten, en dan verschijnt de oplossing.
+
+De vragen staan in `src/quiz/questions.ts` (per les gegroepeerd; een test controleert dat elke modeloplossing aanvaard
+wordt). `netlify/functions/quiz.mts` beheert de spellen op `/api/quiz` in Netlify Blobs (store `quiz`, één blob per spel
+en één per speler); de tijd wordt op de server gemeten. Spellen ouder dan een dag worden opgeruimd wanneer er een nieuw
+spel wordt aangemaakt. Quizvragen tellen niet mee in de statistieken. Net als `/stats` werkt de quiz lokaal enkel met
+`npm run dev:netlify`.
+
 ## Licentie
 
 GPL-3.0. De formule-engine is [HyperFormula](https://hyperformula.handsontable.com) (GPLv3).

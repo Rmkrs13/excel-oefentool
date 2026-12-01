@@ -90,6 +90,8 @@ export interface Exercise {
   /** Tabbladen, in volgorde. Celverwijzingen in checks zonder tabblad slaan op het eerste tabblad. */
   sheets: SheetDef[];
   allowedFunctions?: string[];
+  /** Quizvraag: geen voortgang bewaren en niet meetellen in de statistieken. */
+  ephemeral?: boolean;
   steps: Step[];
 }
 

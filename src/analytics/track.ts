@@ -91,7 +91,8 @@ export function track(event: TrackEvent): void {
 
 /** Eén bezoek per browsersessie registreren, met herkomst en iframe-informatie. */
 export function trackVisit(): void {
-  if (location.pathname.startsWith('/stats')) return; // de statistiekpagina zelf telt niet mee
+  // De statistiekpagina en het leerkrachtscherm van de quiz tellen niet mee.
+  if (location.pathname.startsWith('/stats') || location.pathname.startsWith('/quiz/host')) return;
   try {
     if (sessionStorage.getItem(SESSION_KEY)) return;
     sessionStorage.setItem(SESSION_KEY, '1');

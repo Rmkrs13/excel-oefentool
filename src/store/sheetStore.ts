@@ -108,12 +108,13 @@ export const useSheetStore = create<SheetStore>((set, get) => {
     };
     const out: Record<string, StepResult> = {};
     for (const step of ex.steps) out[step.id] = runStep(step, ctx, initialRaw);
-    saveSummary(ex.id, { done: Object.values(out).filter((r) => r.ok).length, total: ex.steps.length });
+    if (!ex.ephemeral) saveSummary(ex.id, { done: Object.values(out).filter((r) => r.ok).length, total: ex.steps.length });
     return out;
   }
 
   /** Anonieme statistieken: stappen die juist worden en de overgang naar 'alles juist'. */
   function emitProgress(prev: Record<string, StepResult>, next: Record<string, StepResult>, ex: Exercise) {
+    if (ex.ephemeral) return;
     for (const step of ex.steps) {
       if (next[step.id]?.ok && !prev[step.id]?.ok) track({ type: 'step', exercise: ex.id, step: step.id });
     }
@@ -136,7 +137,7 @@ export const useSheetStore = create<SheetStore>((set, get) => {
     const stepResults = runAllChecks(sheets, values, ex);
     emitProgress(get().stepResults, stepResults, ex);
     set({ sheets, values, stepResults });
-    persist(ex.id, ex.version, sheets);
+    if (!ex.ephemeral) persist(ex.id, ex.version, sheets);
   }
 
   return {
@@ -155,11 +156,11 @@ export const useSheetStore = create<SheetStore>((set, get) => {
     loadExercise(ex) {
       if (engine) engine.destroy();
       engine = new SheetEngine();
-      const saved = loadProgress(ex.id, ex.version);
+      const saved = ex.ephemeral ? null : loadProgress(ex.id, ex.version);
       const sheets: Snapshot = {};
       for (const d of sheetDefsToCells(ex.sheets)) sheets[d.name] = saved?.sheets[d.name] ? saved.sheets[d.name] : structuredClone(d.cells);
       const values = loadIntoEngine(ex, sheets);
-      track({ type: 'open', exercise: ex.id });
+      if (!ex.ephemeral) track({ type: 'open', exercise: ex.id });
       set({
         exercise: ex,
         sheets,
@@ -300,14 +301,14 @@ export const useSheetStore = create<SheetStore>((set, get) => {
       for (const c of changes) values[c.sheet] = { ...(values[c.sheet] ?? {}), [c.a1]: c.value };
       const stepResults = runAllChecks(next, values, exercise);
       emitProgress(get().stepResults, stepResults, exercise);
-      trackHeartbeat(exercise.id);
+      if (!exercise.ephemeral) trackHeartbeat(exercise.id);
       set({
         sheets: next,
         values,
         stepResults,
         history: undoable ? { past: [...history.past.slice(-99), sheets], future: [] } : history,
       });
-      persist(exercise.id, exercise.version, next);
+      if (!exercise.ephemeral) persist(exercise.id, exercise.version, next);
     },
 
     clearSelection() {
